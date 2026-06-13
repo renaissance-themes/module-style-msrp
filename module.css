@@ -1,0 +1,254 @@
+/* Vanilla/blank: Magento_Msrp module CSS.
+   MAP (minimum advertised price) presentation: the "Click for price" /
+   "What's this?" .map-popup dropdown box the mage/dropdown widget opens next
+   to the price, the struck-through .map-old-price, and the .map-show-info
+   trigger <button> rendered as a plain text link.
+
+   Ported from blank's Magento_Msrp/web/css/source/_module.less against the
+   COMPILED pub/static/frontend/Magento/blank css (all rules ship in styles-m;
+   styles-l has no map/msrp rules). blank ships NO .price-msrp rules and no
+   .map-popup-heading/-price/-content selectors (the template ids are
+   map-popup-heading-* but blank styles only .popup-header/.popup-content),
+   so there is nothing more to port. The .col.msrp / .cart-totals .msrp rules
+   in the compiled css belong to the Checkout/Sales table ports, not here.
+
+   What is CONSUMED, not re-implemented:
+   - The price bits inside the popup (.price-box, .old-price, .price) are the
+     lib price component; this file only spaces the box and adds the ': '
+     after the label.
+   - The popup title rides the lib heading scale (--h3-* component tokens: blank
+     .lib-heading(h3)).
+   - button.map-show-info (blank .lib-button-reset() + .lib-button-as-link())
+     carries no .action-as-link class, so the lib's as-link skin is drawn here
+     from its --button-as-link-* component tokens, same as the Vault / GiftMessage ports.
+   - The close X is a masked --icon-remove pseudo (blank icon-font e616 at
+     22px; visible ink = 22 * 368/1024, ~7.9px), like the lib modal close.
+
+   blank's .map-info-price clearfix extend (.abs-add-clearfix) is a float
+   leftover and is dropped: nothing inside the popup floats here. */
+@layer modules {
+
+  /* ===== the MAP popup (blank .lib-popup(), compiled geometry) =========== */
+
+  /* the mage/dropdown wrapper positions the close X 10px from the top
+     (@popup-button-close__position-top) */
+  .map-popup-wrapper.popup .action.close {
+    inset-block-start: 1rem; /* @popup-button-close__position-top, 10px */
+  }
+
+  .map-popup {
+    box-sizing: border-box;
+    position: absolute; /* the widget measures and sets left/top inline */
+    top: 0; /* physical on purpose: mage/dropdown overwrites this with an inline physical `top` */
+    left: 0; /* physical on purpose: mage/dropdown overwrites this with an inline physical `left` */
+    z-index: 1001; /* @popup__z-index */
+    width: 100%;
+    margin-block-start: var(--indent-s); /* @_popup-margin-top: @indent__s, 10px */
+    padding: 2.2rem; /* @popup__padding, 22px */
+    background: var(--color-white); /* @popup__background, #fff */
+    border: 1px solid #aeaeae; /* @popup__border-width solid @popup__border-color */
+    box-shadow: var(--shadow-s); /* @popup__shadow (0 3px 3px rgba(0,0,0,0.15)) */
+    display: none; /* the widget toggles display; opacity fades it in */
+    opacity: 0;
+    transition: opacity 0.3s linear; /* @popup__fade */
+
+    &.active {
+      opacity: 1;
+    }
+
+    & .popup-header {
+      margin-block: 0 2.5rem; /* @popup-title__margin: 0 0 25px */
+      margin-inline: 0;
+      padding-inline-end: 2.2rem; /* keeps the title clear of the close X (@popup__padding) */
+
+      & .title {
+        /* blank .lib-heading(h3) on the <strong class="title"> */
+        font-size: var(--h3-font-size); /* 18px */
+        font-weight: var(--font-weight-light); /* @h3__font-weight, 300 */
+        line-height: var(--heading-line-height-base); /* 1.1 */
+        margin-block-start: var(--h3-margin-top); /* 15px */
+        margin-block-end: var(--h3-margin-bottom); /* 10px */
+      }
+    }
+
+    & .popup-content {
+      margin-block: var(--indent-s) 0; /* @_popup-content-margin: @indent__s 0 0 */
+      margin-inline: 0;
+    }
+
+    /* the close X the dropdown widget injects: a bare button reset
+       (blank .lib-popup's @_popup-button-close) with the e616 glyph at 22px.
+       The 2.2rem box is the icon-font em; the painted ink is ~7.9px
+       (22 * 368/1024), centered, in the inherited text colour. */
+    & .popup-actions .action.close {
+      position: absolute;
+      inset-block-start: 1rem; /* @popup-button-close__position-top, 10px */
+      inset-inline-end: 1rem; /* @popup-button-close__position-right, 10px */
+      display: inline-block;
+      width: 2.2rem; /* @popup-icon-font__size, 22px (the icon-font em box) */
+      height: 2.2rem;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: 0;
+      box-shadow: none;
+      text-shadow: none;
+      text-decoration: none;
+      line-height: 0;
+      cursor: pointer;
+
+      &::before {
+        content: '';
+        display: block;
+        width: 100%;
+        height: 100%;
+        background-color: currentColor; /* blank: @_icon-font-color: inherit */
+        -webkit-mask: var(--icon-remove) center / 0.79rem no-repeat;
+                mask: var(--icon-remove) center / 0.79rem no-repeat;
+      }
+
+      /* the text label inside is screen-reader only (blank @_icon-font-text-hide) */
+      & > span {
+        border: 0;
+        clip: rect(0, 0, 0, 0);
+        height: 1px;
+        width: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        position: absolute;
+      }
+
+      &:hover,
+      &:focus,
+      &:active {
+        background: none;
+        border: none;
+      }
+
+      &.disabled,
+      &[disabled] {
+        pointer-events: none;
+        opacity: 0.5;
+      }
+    }
+
+    /* the price block inside the popup: lib price component, spaced here */
+    & .map-info-price {
+      margin-block-end: 1.5rem; /* blank literal 15px */
+
+      & .price-box {
+        margin-block: 0 var(--indent-base); /* 20px */
+        margin-inline: 0;
+
+        & .label::after {
+          content: ': ';
+        }
+      }
+    }
+
+    & .regular-price .price-label {
+      display: none;
+    }
+  }
+
+  /* ===== the inline MAP price line (PDP / listings) ====================== */
+
+  .map-old-price:not(:last-child),
+  .product-info-price .map-show-info:not(:last-child) {
+    margin-inline-end: var(--indent-s); /* 10px */
+  }
+
+  .map-fallback-price {
+    display: none;
+  }
+
+  /* the MSRP shows struck-through: the strike sits on the inner wrapper,
+     the outer old-price stays undecorated */
+  .map-old-price {
+    text-decoration: none;
+
+    & .price-wrapper {
+      text-decoration: line-through;
+    }
+  }
+
+  .map-form-addtocart {
+    display: inline-block;
+    text-align: center;
+
+    & img {
+      display: block;
+      margin: 0 auto;
+    }
+  }
+
+  /* the "Click for price" / "What's this?" trigger: a <button> that reads as
+     a plain text link (blank .lib-button-reset() + .lib-button-as-link()).
+     Drawn from the lib's --button-as-link-* component tokens; the compiled css also
+     ships the link's :visited / :active colours, kept here. */
+  button.map-show-info {
+    display: inline;
+    width: auto;
+    margin: var(--button-as-link-margin);
+    padding: var(--button-as-link-padding);
+    line-height: var(--button-as-link-line-height);
+    font-weight: var(--font-weight-regular);
+    color: var(--button-as-link-color);
+    text-decoration: var(--button-as-link-text-decoration);
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    text-shadow: none;
+
+    &:visited {
+      color: var(--button-as-link-color); /* @link__visited__color, #1979c3 */
+      text-decoration: var(--button-as-link-text-decoration);
+    }
+
+    &:hover {
+      color: var(--button-as-link-hover-color); /* #006bb4 */
+      text-decoration: var(--button-as-link-hover-text-decoration);
+      background: none;
+      border: 0;
+    }
+
+    &:active,
+    &:focus {
+      background: none;
+      border: 0;
+    }
+
+    /* pressed link: blank's .lib-link colours the press and keeps the underline */
+    &:active {
+      color: var(--link-active-color); /* @active__color, #ff5501 */
+      text-decoration: var(--button-as-link-hover-text-decoration);
+    }
+
+    &.disabled,
+    &[disabled] {
+      color: var(--button-as-link-color);
+      opacity: var(--button-as-link-disabled-opacity);
+      cursor: default;
+      pointer-events: none;
+      text-decoration: underline;
+    }
+  }
+
+  /* ===== mobile (<= @screen__m, 767px) =================================== */
+  @media (--screen-m-max) {
+    .map-popup {
+      max-width: 100%;
+    }
+
+    .map-old-price,
+    .map-show-info {
+      display: inline-block;
+
+      &:not(:last-child) {
+        margin-block-end: var(--indent-s); /* 10px */
+      }
+    }
+  }
+}
